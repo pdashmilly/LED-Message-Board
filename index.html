@@ -1,19 +1,33 @@
 <!DOCTYPE html>
+<!-- Declares the document type as HTML5 -->
 <html lang="en">
+<!-- Root element of the page; language set to English -->
 <head>
+  <!-- Contains metadata and resources for the page -->
   <meta charset="UTF-8">
+  <!-- Sets the character encoding to UTF-8 -->
   <title>LED Message Board</title>
+  <!-- Sets the browser tab title -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <!-- Loads the MQTT.js library from a CDN so the page can connect to the broker -->
   <style>
+    /* Internal CSS for page styling */
     body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; }
+    /* Sets font, limits width, and centers the content */
     input, select, button { width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; }
+    /* Makes form elements full width with consistent spacing and size */
     #status { margin-top: 15px; font-weight: bold; }
+    /* Styles the status message area */
   </style>
 </head>
 <body>
+  <!-- Visible content of the page -->
   <h2>LED Message Board</h2>
+  <!-- Page heading -->
   <input type="text" id="message" placeholder="Enter message (max 30 chars)" maxlength="30">
+  <!-- Text input for the message; limited to 30 characters -->
   <select id="color">
+    <!-- Dropdown for color selection -->
     <option value="1">Red</option>
     <option value="2">Green</option>
     <option value="3">Blue</option>
@@ -23,44 +37,58 @@
     <option value="7">White</option>
   </select>
   <button onclick="sendMessage()">Send Message</button>
+  <!-- Button that calls the sendMessage function when clicked -->
   <div id="status">Not connected</div>
+  <!-- Area that displays connection and send status -->
 
   <script>
-    // Replace these with your EMQX Serverless details once the broker is ready
+    // JavaScript that handles MQTT connection and publishing
     const brokerUrl = "wss://y0781883.ala.us-east-1.emqxsl.com:8084/mqtt";
+    // WebSocket secure URL of the EMQX broker
     const options = {
       username: "SuperSerious",
       password: "SuperSerious1!",
       clientId: "web-" + Math.random().toString(16).substr(2, 8)
     };
+    // Connection options including credentials and a random client ID
 
     const client = mqtt.connect(brokerUrl, options);
+    // Creates and starts the MQTT client connection
 
     client.on("connect", () => {
       document.getElementById("status").innerText = "Connected to MQTT";
     });
+    // When connected, update the status text
 
     client.on("error", (err) => {
       document.getElementById("status").innerText = "Connection error";
       console.error(err);
     });
+    // When a connection error occurs, update status and log the error
 
     function sendMessage() {
+      // Function that runs when the Send button is clicked
       const message = document.getElementById("message").value;
+      // Gets the text entered by the user
       const color = document.getElementById("color").value;
+      // Gets the selected color value
 
       if (!message) {
         alert("Please enter a message");
         return;
       }
+      // Stops and shows an alert if the message is empty
 
       const payload = JSON.stringify({
         message: message,
         color: parseInt(color)
       });
+      // Creates a JSON string containing the message and color
 
       client.publish("messageboard/data", payload);
+      // Publishes the JSON payload to the MQTT topic
       document.getElementById("status").innerText = "Message sent: " + message;
+      // Updates the status to confirm the message was sent
     }
   </script>
 </body>
